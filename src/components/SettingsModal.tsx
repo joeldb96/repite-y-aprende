@@ -21,6 +21,7 @@ import type { Lang, ThemeName } from '../lib/types';
 import { useColors } from '../lib/useTheme';
 import { useT } from '../lib/useT';
 import { Button } from './Button';
+import AccountSection from './AccountSection';
 import Toggle from './Toggle';
 
 const LANGS: { value: Lang; label: string }[] = [
@@ -218,6 +219,8 @@ export default function SettingsModal() {
                   </View>
                 </>
               )}
+
+              <AccountSection />
 
               {/* Copia de seguridad */}
               <Text style={[s.section, { marginTop: 28 }]}>{t('set_backup')}</Text>

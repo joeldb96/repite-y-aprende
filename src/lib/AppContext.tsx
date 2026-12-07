@@ -8,7 +8,9 @@ import {
   type ReactNode,
 } from 'react';
 import { AppState as RNAppState, Text, View } from 'react-native';
+import { pullCloud, pushCloud } from './cloud';
 import { addDays, todayStr } from './dates';
+import { supabase } from './supabase';
 import { syncReminder, type ReminderStatus } from './notifications';
 import { ensureDaily } from './srs';
 import {
@@ -40,6 +42,11 @@ type Ctx = {
   closeTest: () => void;
   reminderStatus: ReminderStatus;
   dailyDone: boolean;          // la sesión diaria de hoy ya está completa
+  user: { id: string; email: string } | null; // cuenta en la nube (null = sin sesión)
+  syncStatus: 'off' | 'syncing' | 'ok' | 'error';
+  signIn: (email: string, password: string) => Promise<string | null>;
+  signUp: (email: string, password: string) => Promise<string | null>;
+  signOut: () => Promise<void>;
 };
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -60,6 +67,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [testOpen, setTestOpen] = useState(false);
   const [reminderStatus, setReminderStatus] = useState<ReminderStatus>('off');
+  const [user, setUser] = useState<{ id: string; email: string } | null>(null);
+  const [pulledFor, setPulledFor] = useState<string | null>(null);
+  const [syncStatus, setSyncStatus] = useState<'off' | 'syncing' | 'ok' | 'error'>('off');
+
+  // Sesión de la cuenta: se recupera al abrir y se actualiza al entrar/salir
+  useEffect(() => {
+    if (!supabase) return;
+    const toUser = (s: any) => (s?.user ? { id: s.user.id as string, email: (s.user.email ?? '') as string } : null);
+    supabase.auth.getSession().then(({ data }) => setUser(toUser(data.session)));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setUser(toUser(session)));
+    return () => sub.subscription.unsubscribe();
+  }, []);
 
   useEffect(() => {
     loadState().then(setRaw);
@@ -117,6 +136,66 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, [ready, enabled, hour, minute, settings.lang, dailyDone, tick]);
 
+  // Al iniciar sesión: descarga lo de la nube; si tiene más XP que lo local, lo sustituye
+  useEffect(() => {
+    if (!user) {
+      setPulledFor(null);
+      setSyncStatus('off');
+      return;
+    }
+    if (!raw || !settingsReady || pulledFor === user.id) return;
+    let cancelled = false;
+    setSyncStatus('syncing');
+    pullCloud(user.id)
+      .then((row) => {
+        if (cancelled) return;
+        if (row && (row.state?.xp ?? 0) > raw.xp) {
+          const merged = { ...raw, ...row.state } as AppState;
+          setRaw(merged);
+          saveState(merged);
+          if (row.settings) setSettingsState((p) => ({ ...p, ...row.settings }) as Settings);
+        }
+        setPulledFor(user.id);
+      })
+      .catch((e) => {
+        console.warn('[cloud] pull', e);
+        if (!cancelled) setSyncStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, raw, settingsReady, pulledFor]);
+
+  // Sube los cambios (con 3 s de espera para no enviar en cada toque)
+  useEffect(() => {
+    if (!user || pulledFor !== user.id || !raw) return;
+    setSyncStatus('syncing');
+    const id = setTimeout(() => {
+      pushCloud(user.id, raw, settings)
+        .then(() => setSyncStatus('ok'))
+        .catch((e) => {
+          console.warn('[cloud] push', e);
+          setSyncStatus('error');
+        });
+    }, 3000);
+    return () => clearTimeout(id);
+  }, [user, pulledFor, raw, settings]);
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    if (!supabase) return 'Nube no configurada';
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    return error ? error.message : null;
+  }, []);
+  const signUp = useCallback(async (email: string, password: string) => {
+    if (!supabase) return 'Nube no configurada';
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) return error.message;
+    return data.session ? null : 'CONFIRM_EMAIL';
+  }, []);
+  const signOut = useCallback(async () => {
+    await supabase?.auth.signOut();
+  }, []);
+
   const update = useCallback((next: AppState) => {
     setRaw(next);
     saveState(next);
@@ -165,6 +244,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         closeTest,
         reminderStatus,
         dailyDone,
+        user,
+        syncStatus,
+        signIn,
+        signUp,
+        signOut,
       }}
     >
       {children}
