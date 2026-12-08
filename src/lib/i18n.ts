@@ -162,11 +162,14 @@ const D = {
   // Copia de seguridad
   set_backup: { es: 'Copia de seguridad', en: 'Backup' },
   set_backup_note: {
-    es: 'Exporta tu progreso para guardarlo o pasarlo a otro móvil o a la app instalada. Para restaurar, pega aquí el texto de la copia.',
-    en: 'Export your progress to keep it safe or move it to another phone or to the installed app. To restore, paste the backup text here.',
+    es: 'Copia manual de tu progreso, por si no usas cuenta o quieres pasarlo a otro móvil. Es un texto largo que guardas tú (en notas, por mensaje…).',
+    en: 'A manual copy of your progress, in case you don\'t use an account or want to move it to another phone. It is a long text that you keep yourself (in notes, by message…).',
   },
+  bk_step1: { es: '1) Guardar: pulsa y copia/envía el texto que sale', en: '1) Save: tap and copy/send the text that appears' },
+  bk_step2: { es: '2) Restaurar: pega ese texto aquí abajo y pulsa Importar', en: '2) Restore: paste that text below and tap Import' },
+  set_advanced: { es: 'Avanzado: copia de seguridad', en: 'Advanced: backup' },
   btn_export: { es: 'Exportar progreso', en: 'Export progress' },
-  ph_import: { es: 'Pega aquí tu copia de seguridad…', en: 'Paste your backup here…' },
+  ph_import: { es: 'Pega aquí el texto que guardaste…', en: 'Paste the text you saved here…' },
   btn_import: { es: 'Importar copia', en: 'Import backup' },
   import_title: { es: 'Importar copia', en: 'Import backup' },
   import_confirm: {

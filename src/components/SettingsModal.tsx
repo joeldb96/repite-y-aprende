@@ -51,6 +51,7 @@ export default function SettingsModal() {
   const { t, lang } = useT();
   const [notice, setNotice] = useState('');
   const [importText, setImportText] = useState('');
+  const [advOpen, setAdvOpen] = useState(false);
 
   const { enabled, hour, minute } = settings.reminder;
   const time = `${pad(hour)}:${pad(minute)}`;
@@ -246,24 +247,32 @@ export default function SettingsModal() {
 
               <AccountSection />
 
-              {/* Copia de seguridad */}
-              <Text style={[s.section, { marginTop: 28 }]}>{t('set_backup')}</Text>
-              <Text style={[s.note, { marginTop: 0 }]}>{t('set_backup_note')}</Text>
-              <View style={{ marginTop: 10 }}>
-                <Button label={t('btn_export')} onPress={onExport} outline small />
-              </View>
-              <TextInput
-                style={s.importBox}
-                value={importText}
-                onChangeText={setImportText}
-                placeholder={t('ph_import')}
-                placeholderTextColor={c.gray}
-                keyboardAppearance={c.isDark ? 'dark' : 'light'}
-                multiline
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
-              <Button label={t('btn_import')} onPress={onImport} outline small disabled={!importText.trim()} />
+              {/* Avanzado: copia de seguridad manual */}
+              <Pressable onPress={() => setAdvOpen((v) => !v)} style={{ marginTop: 20 }} hitSlop={8}>
+                <Text style={s.section}>{advOpen ? '▾' : '▸'} {t('set_advanced')}</Text>
+              </Pressable>
+              {advOpen ? (
+                <>
+                  <Text style={[s.note, { marginTop: 0 }]}>{t('set_backup_note')}</Text>
+                  <Text style={[s.note, { fontWeight: '800', color: c.text }]}>{t('bk_step1')}</Text>
+                  <View style={{ marginTop: 6 }}>
+                    <Button label={t('btn_export')} onPress={onExport} outline small />
+                  </View>
+                  <Text style={[s.note, { fontWeight: '800', color: c.text, marginTop: 16 }]}>{t('bk_step2')}</Text>
+                  <TextInput
+                    style={s.importBox}
+                    value={importText}
+                    onChangeText={setImportText}
+                    placeholder={t('ph_import')}
+                    placeholderTextColor={c.gray}
+                    keyboardAppearance={c.isDark ? 'dark' : 'light'}
+                    multiline
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+                  <Button label={t('btn_import')} onPress={onImport} outline small disabled={!importText.trim()} />
+                </>
+              ) : null}
 
               {notice ? <Text style={[s.note, { color: c.blueDark, fontWeight: '800' }]}>{notice}</Text> : null}
             </ScrollView>
