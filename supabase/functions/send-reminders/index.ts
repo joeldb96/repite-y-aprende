@@ -42,6 +42,7 @@ Deno.serve(async () => {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
         JSON.stringify(msg),
+        { urgency: 'high', TTL: 3600 },
       );
       await db.from('push_subscriptions').update({ last_sent: now.date }).eq('id', s.id);
       sent++;

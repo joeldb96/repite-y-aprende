@@ -82,3 +82,11 @@ export async function disablePush(): Promise<void> {
   await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
   await sub.unsubscribe();
 }
+
+/** Sesión de hoy completada: marcar el día como "ya avisado" para que el servidor no envíe el push. */
+export async function markDonePush(day: string): Promise<void> {
+  if (!pushSupported || !supabase) return;
+  const sub = await currentSub();
+  if (!sub) return;
+  await supabase.from('push_subscriptions').update({ last_sent: day }).eq('endpoint', sub.endpoint);
+}

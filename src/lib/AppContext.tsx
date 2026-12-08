@@ -12,6 +12,7 @@ import { pullCloud, pushCloud } from './cloud';
 import { addDays, todayStr } from './dates';
 import { supabase } from './supabase';
 import { syncReminder, type ReminderStatus } from './notifications';
+import { markDonePush } from './webpush';
 import { ensureDaily } from './srs';
 import {
   defaultSettings,
@@ -135,6 +136,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, [ready, enabled, hour, minute, settings.lang, dailyDone, tick]);
+
+  // Web push: si ya completó la sesión de hoy, el servidor no debe avisar
+  useEffect(() => {
+    if (ready && dailyDone && offset === 0) markDonePush(todayStr()).catch(() => undefined);
+  }, [ready, dailyDone, offset]);
 
   // Al iniciar sesión: descarga lo de la nube; si tiene más XP que lo local, lo sustituye
   useEffect(() => {

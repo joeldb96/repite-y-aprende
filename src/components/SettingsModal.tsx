@@ -56,18 +56,21 @@ export default function SettingsModal() {
   const [importText, setImportText] = useState('');
 
   const { enabled, hour, minute } = settings.reminder;
-  const [pushOn, setPushOn] = useState(false);
-  useEffect(() => { isPushOn().then(setPushOn).catch(() => undefined); }, []);
-  useEffect(() => { if (pushOn) updatePushTime(hour, minute, lang).catch(() => undefined); }, [pushOn, hour, minute, lang]);
-  const onTogglePush = async () => {
-    if (pushOn) { await disablePush(); setPushOn(false); setNotice('Push desactivado.'); return; }
-    const r = await enablePush(hour, minute, lang);
-    setPushOn(r === 'ok');
-    setNotice(r === 'ok' ? 'Push activado: te avisaremos aunque la app esté cerrada.' : r === 'nologin' ? 'Inicia sesión primero (Cuenta).' : r === 'denied' ? 'Permiso denegado: actívalo en los ajustes de Chrome.' : 'No se pudo activar el push.');
-  };
   const time = `${pad(hour)}:${pad(minute)}`;
   const setReminder = (patch: Partial<typeof settings.reminder>) =>
     setSettings({ reminder: { ...settings.reminder, ...patch } });
+  const [pushOn, setPushOn] = useState(false);
+  useEffect(() => { isPushOn().then(setPushOn).catch(() => undefined); }, []);
+  useEffect(() => { if (pushOn) updatePushTime(hour, minute, lang).catch(() => undefined); }, [pushOn, hour, minute, lang]);
+  // En la web, el interruptor del recordatorio activa/desactiva el push
+  const onToggleReminder = async (v: boolean) => {
+    setReminder({ enabled: v });
+    if (!pushSupported) return;
+    if (!v) { await disablePush(); setPushOn(false); return; }
+    const r = await enablePush(hour, minute, lang);
+    setPushOn(r === 'ok');
+    setNotice(r === 'ok' ? 'Aviso push activado: llegará aunque la app esté cerrada.' : r === 'nologin' ? 'Inicia sesión (Cuenta) para recibir avisos push.' : r === 'denied' ? 'Permiso denegado: actívalo en los ajustes de Chrome.' : 'No se pudo activar el push.');
+  };
 
   const themes: { value: ThemeName; label: string }[] = [
     { value: 'light', label: t('theme_light') },
@@ -206,7 +209,7 @@ export default function SettingsModal() {
 
               {/* Recordatorio diario */}
               <Text style={[s.section, { marginTop: 28 }]}>{t('set_reminder')}</Text>
-              <Toggle label={t('set_reminder_on')} value={enabled} onChange={(v) => setReminder({ enabled: v })} />
+              <Toggle label={t('set_reminder_on')} value={enabled} onChange={onToggleReminder} />
               {enabled && (
                 <>
                   <Text style={[s.note, { marginTop: 14 }]}>{t('set_time')}</Text>
@@ -224,12 +227,9 @@ export default function SettingsModal() {
                     )}
                   </View>
                   {reminderMsg ? <Text style={s.note}>{reminderMsg}</Text> : null}
-                  <View style={{ marginTop: 10 }}>
-                    <Button label={t('btn_test_notif')} onPress={onTest} outline small />
-                  </View>
-                  {pushSupported ? (
+                  {!pushSupported ? (
                     <View style={{ marginTop: 10 }}>
-                      <Button label={pushOn ? 'Desactivar push (web)' : 'Activar push (web)'} onPress={onTogglePush} outline small />
+                      <Button label={t('btn_test_notif')} onPress={onTest} outline small />
                     </View>
                   ) : null}
                 </>
