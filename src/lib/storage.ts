@@ -25,6 +25,7 @@ export const defaultSettings: Settings = {
   dailyCount: 5,
   vibration: true,
   difficulty: 5,
+  tutorialSeen: false,
 };
 
 export async function loadState(): Promise<AppState> {

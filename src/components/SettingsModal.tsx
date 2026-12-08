@@ -42,6 +42,7 @@ export default function SettingsModal() {
     settingsOpen,
     closeSettings,
     openTest,
+    openTutorial,
     day,
     offset,
     advanceDay,
@@ -148,6 +149,18 @@ export default function SettingsModal() {
               <Text style={s.section}>{t('set_theme')}</Text>
               <View style={s.group}>
                 {themes.map((o) => row(settings.theme === o.value, o.label, () => setSettings({ theme: o.value })))}
+              </View>
+
+              <View style={{ marginTop: 20 }}>
+                <Button
+                  label={`📖 ${t('tut_open')}`}
+                  onPress={() => {
+                    closeSettings();
+                    openTutorial();
+                  }}
+                  outline
+                  small
+                />
               </View>
 
               <Text style={[s.section, { marginTop: 24 }]}>{t('set_lang')}</Text>

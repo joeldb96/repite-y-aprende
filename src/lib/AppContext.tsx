@@ -41,6 +41,9 @@ type Ctx = {
   testOpen: boolean;           // prueba de nivel en pantalla
   openTest: () => void;
   closeTest: () => void;
+  tutorialOpen: boolean;       // tutorial en pantalla
+  openTutorial: () => void;
+  closeTutorial: () => void;
   reminderStatus: ReminderStatus;
   dailyDone: boolean;          // la sesión diaria de hoy ya está completa
   user: { id: string; email: string } | null; // cuenta en la nube (null = sin sesión)
@@ -67,6 +70,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [settingsReady, setSettingsReady] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [testOpen, setTestOpen] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
   const [reminderStatus, setReminderStatus] = useState<ReminderStatus>('off');
   const [user, setUser] = useState<{ id: string; email: string } | null>(null);
   const [pulledFor, setPulledFor] = useState<string | null>(null);
@@ -220,6 +224,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
   const openTest = useCallback(() => setTestOpen(true), []);
   const closeTest = useCallback(() => setTestOpen(false), []);
+  const openTutorial = useCallback(() => setTutorialOpen(true), []);
+  const closeTutorial = useCallback(() => {
+    setTutorialOpen(false);
+    setSettingsState((p) => (p.tutorialSeen ? p : { ...p, tutorialSeen: true }));
+  }, []);
 
   if (!state || !settingsReady) {
     return (
@@ -248,6 +257,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         testOpen,
         openTest,
         closeTest,
+        tutorialOpen,
+        openTutorial,
+        closeTutorial,
         reminderStatus,
         dailyDone,
         user,

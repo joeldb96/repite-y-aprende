@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import PlacementTest from '../components/PlacementTest';
+import Tutorial from '../components/Tutorial';
 import SettingsModal from '../components/SettingsModal';
 import { AppProvider, useApp } from '../lib/AppContext';
 import { useColors } from '../lib/useTheme';
@@ -49,12 +50,14 @@ function TabsInner() {
               },
         }}
       >
-        <Tabs.Screen name="index" options={{ title: t('tab_home'), tabBarIcon: icon('🏠', c.blueLight, 'transparent') }} />
+        <Tabs.Screen name="index" options={{ title: t('tab_menu'), tabBarIcon: icon('🏠', c.blueLight, 'transparent') }} />
+        <Tabs.Screen name="hoy" options={{ title: t('tab_today'), tabBarIcon: icon('✨', c.blueLight, 'transparent') }} />
         <Tabs.Screen name="practicar" options={{ title: t('tab_practice'), tabBarIcon: icon('💪', c.blueLight, 'transparent') }} />
         <Tabs.Screen name="progreso" options={{ title: t('tab_progress'), tabBarIcon: icon('📊', c.blueLight, 'transparent') }} />
       </Tabs>
       <SettingsModal />
       <PlacementTest />
+      <Tutorial />
     </>
   );
 }

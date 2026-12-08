@@ -50,5 +50,6 @@ export type Settings = {
   topic: string;       // 'all' o id de tema
   dailyCount: number;  // palabras por sesión diaria
   vibration: boolean;
+  tutorialSeen?: boolean; // ya vio el tutorial inicial
   difficulty: number;  // 1-10 (equiparado a CEFR), por defecto 5
 };
