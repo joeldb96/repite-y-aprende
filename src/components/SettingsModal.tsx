@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -16,6 +16,7 @@ import { useApp } from '../lib/AppContext';
 import { exportBackup, parseBackup } from '../lib/backup';
 import { CEFR_LABEL } from '../lib/difficulty';
 import { testReminder } from '../lib/notifications';
+import { pushSupported, isPushOn, enablePush, disablePush, updatePushTime } from '../lib/webpush';
 import { elev, type Palette } from '../lib/theme';
 import type { Lang, ThemeName } from '../lib/types';
 import { useColors } from '../lib/useTheme';
@@ -55,6 +56,15 @@ export default function SettingsModal() {
   const [importText, setImportText] = useState('');
 
   const { enabled, hour, minute } = settings.reminder;
+  const [pushOn, setPushOn] = useState(false);
+  useEffect(() => { isPushOn().then(setPushOn).catch(() => undefined); }, []);
+  useEffect(() => { if (pushOn) updatePushTime(hour, minute, lang).catch(() => undefined); }, [pushOn, hour, minute, lang]);
+  const onTogglePush = async () => {
+    if (pushOn) { await disablePush(); setPushOn(false); setNotice('Push desactivado.'); return; }
+    const r = await enablePush(hour, minute, lang);
+    setPushOn(r === 'ok');
+    setNotice(r === 'ok' ? 'Push activado: te avisaremos aunque la app esté cerrada.' : r === 'nologin' ? 'Inicia sesión primero (Cuenta).' : r === 'denied' ? 'Permiso denegado: actívalo en los ajustes de Chrome.' : 'No se pudo activar el push.');
+  };
   const time = `${pad(hour)}:${pad(minute)}`;
   const setReminder = (patch: Partial<typeof settings.reminder>) =>
     setSettings({ reminder: { ...settings.reminder, ...patch } });
@@ -217,6 +227,11 @@ export default function SettingsModal() {
                   <View style={{ marginTop: 10 }}>
                     <Button label={t('btn_test_notif')} onPress={onTest} outline small />
                   </View>
+                  {pushSupported ? (
+                    <View style={{ marginTop: 10 }}>
+                      <Button label={pushOn ? 'Desactivar push (web)' : 'Activar push (web)'} onPress={onTogglePush} outline small />
+                    </View>
+                  ) : null}
                 </>
               )}
 
