@@ -43,10 +43,6 @@ export default function SettingsModal() {
     closeSettings,
     openTest,
     openTutorial,
-    day,
-    offset,
-    advanceDay,
-    reset,
     reminderStatus,
     dailyDone,
   } = useApp();
@@ -270,24 +266,6 @@ export default function SettingsModal() {
               <Button label={t('btn_import')} onPress={onImport} outline small disabled={!importText.trim()} />
 
               {notice ? <Text style={[s.note, { color: c.blueDark, fontWeight: '800' }]}>{notice}</Text> : null}
-
-              {/* Herramientas de prueba */}
-              <Text style={[s.section, { marginTop: 28 }]}>{t('set_test')}</Text>
-              <Text style={s.note}>{t('set_day', { day, n: offset })}</Text>
-              <View style={{ gap: 10, marginTop: 6 }}>
-                <Button label={t('set_advance')} onPress={advanceDay} outline small />
-                <Button
-                  label={t('set_reset')}
-                  outline
-                  small
-                  onPress={() =>
-                    Alert.alert(t('reset_title'), t('reset_msg'), [
-                      { text: t('cancel'), style: 'cancel' },
-                      { text: t('delete'), style: 'destructive', onPress: () => reset() },
-                    ])
-                  }
-                />
-              </View>
             </ScrollView>
           </KeyboardAvoidingView>
         </SafeAreaView>
