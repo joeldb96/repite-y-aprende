@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import { createClient } from '@supabase/supabase-js';
 
 // Claves públicas (EXPO_PUBLIC_*): Expo las incrusta en la app al construirla.
@@ -14,7 +15,7 @@ export const supabase = cloudEnabled
         storage: AsyncStorage, // guarda la sesión en el dispositivo
         autoRefreshToken: true,
         persistSession: true,
-        detectSessionInUrl: false,
+        detectSessionInUrl: Platform.OS === 'web', // al abrir el enlace del email de recuperación, entra con sesión
       },
     })
   : null;

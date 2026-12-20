@@ -7,12 +7,15 @@ import { Button } from './Button';
 
 /** Cuenta en la nube: entrar / crear cuenta / salir, con estado de sincronización. */
 export default function AccountSection() {
-  const { user, syncStatus, signIn, signUp, signOut } = useApp();
+  const { user, syncStatus, signIn, signUp, signOut, changePassword } = useApp();
   const c = useColors();
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const [newPw, setNewPw] = useState('');
+  const [pwMsg, setPwMsg] = useState('');
 
   if (!cloudEnabled) return null;
 
@@ -41,6 +44,13 @@ export default function AccountSection() {
         <>
           <Text style={st.note}>{user.email}</Text>
           {statusTxt ? <Text style={st.note}>{statusTxt}</Text> : null}
+          <TextInput style={st.input} value={newPw} onChangeText={setNewPw} placeholder="nueva contraseña (mín. 6)" placeholderTextColor={c.gray}
+            secureTextEntry autoCapitalize="none" />
+          {pwMsg ? <Text style={[st.note, { color: c.blueDark, fontWeight: '800' }]}>{pwMsg}</Text> : null}
+          <View style={{ marginTop: 10 }}>
+            <Button label="Cambiar contraseña" small disabled={newPw.length < 6}
+              onPress={async () => { const e = await changePassword(newPw); setPwMsg(e ?? '✅ Contraseña cambiada'); if (!e) setNewPw(''); }} />
+          </View>
           <View style={{ marginTop: 10 }}>
             <Button label="Cerrar sesión" onPress={signOut} outline small />
           </View>

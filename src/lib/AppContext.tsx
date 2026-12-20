@@ -51,6 +51,7 @@ type Ctx = {
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (email: string, password: string) => Promise<string | null>;
   signOut: () => Promise<void>;
+  changePassword: (password: string) => Promise<string | null>;
 };
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -202,6 +203,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (error) return error.message;
     return data.session ? null : 'CONFIRM_EMAIL';
   }, []);
+  const changePassword = useCallback(async (password: string) => {
+    if (!supabase) return 'Nube no configurada';
+    const { error } = await supabase.auth.updateUser({ password });
+    return error ? error.message : null;
+  }, []);
   const signOut = useCallback(async () => {
     await supabase?.auth.signOut();
   }, []);
@@ -267,6 +273,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         signIn,
         signUp,
         signOut,
+        changePassword,
       }}
     >
       {children}
