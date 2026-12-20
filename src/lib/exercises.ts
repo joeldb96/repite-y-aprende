@@ -44,19 +44,45 @@ function shuffle<T>(a: T[]): T[] {
   return r;
 }
 
-/** Elige n distractores distintos de la misma clase; si se pide, solo palabras con ese dato */
-function distractors(item: Item, n: number, need?: (i: Item) => boolean): Item[] {
-  const ok = (i: Item) => i.id !== item.id && i.en !== item.en && i.es !== item.es && (!need || need(i));
-  const same = ITEMS.filter((i) => i.kind === item.kind && ok(i));
-  const pool = shuffle(same.length >= n ? same : ITEMS.filter(ok));
-  return pool.slice(0, n);
+const words = (s: string) => norm(s).split(' ').filter(Boolean);
+const suffix = (s: string) => (/(ing|ed|s)$/.exec(norm(s).split(' ')[0] ?? '')?.[1]) ?? '';
+
+/**
+ * Elige n distractores creíbles pero que no den la respuesta por descarte:
+ * misma clase (vocab/phrasal/idiom), mismo tema y nivel parecido, respuesta de longitud y forma
+ * similares (mismo nº de palabras, misma terminación en los huecos) y sin sinónimos evidentes.
+ * Entre los mejores se sortea para que no salgan siempre los mismos.
+ */
+function distractors(item: Item, n: number, dir: Direction, need?: (i: Item) => boolean): Item[] {
+  const target = answerOf(item, dir);
+  const tw = words(target);
+  const esWords = new Set(words(item.es).filter((w) => w.length > 3));
+  const ok = (i: Item) =>
+    i.id !== item.id && i.en !== item.en && i.es !== item.es && (!need || need(i)) &&
+    norm(answerOf(i, dir)) !== norm(target) &&
+    !words(i.es).some((w) => esWords.has(w)); // evita traducciones casi iguales
+  const score = (i: Item) => {
+    const a = answerOf(i, dir);
+    let sc = Math.random() * 1.5; // algo de azar
+    if (i.kind === item.kind) sc += 4;
+    if (i.topic === item.topic) sc += 2;
+    sc += Math.max(0, 2 - Math.abs(i.level - item.level));
+    sc += Math.max(0, 2 - Math.abs(a.length - target.length) / 4);
+    if (words(a).length === tw.length) sc += 1.5;
+    if (dir === 'cloze' && suffix(a) === suffix(target)) sc += 2;
+    if (dir === 'es-en' || dir === 'def-en') {
+      if (/^to /i.test(a) === /^to /i.test(target)) sc += 1;
+    }
+    return sc;
+  };
+  return ITEMS.filter(ok).map((i) => ({ i, sc: score(i) })).sort((x, y) => y.sc - x.sc).slice(0, n).map((x) => x.i);
 }
 
 const choiceOf = (id: string, item: Item, dir: Direction): Exercise => {
   const need = dir === 'cloze' ? (i: Item) => !!i.cloze : dir === 'def-en' ? (i: Item) => !!i.defEn : undefined;
   const options = shuffle<Option>([
     { text: answerOf(item, dir), itemId: item.id },
-    ...distractors(item, 2, need).map((d) => ({ text: answerOf(d, dir), itemId: d.id })),
+    ...distractors(item, 2, dir, need).map((d) => ({ text: answerOf(d, dir), itemId: d.id })),
   ]);
   return { id, dir, format: 'choice', options };
 };

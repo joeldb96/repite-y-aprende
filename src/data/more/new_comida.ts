@@ -1,0 +1,28 @@
+import { mk } from './mk';
+export const COMIDA2 = mk('comida', [
+["w","to chop","picar, cortar","Chop the onions finely.","Pica las cebollas finamente.","to cut into small pieces",4],
+["w","to stir","remover","Stir the sauce every few minutes.","Remueve la salsa cada pocos minutos.","to mix with a spoon",5],
+["w","to simmer","cocer a fuego lento","Let the soup simmer for an hour.","Deja la sopa cocer a fuego lento una hora.","to cook gently just below boiling",8],
+["w","to grill","asar a la parrilla","We grilled fish on the barbecue.","Asamos pescado en la barbacoa.","to cook over direct heat",5],
+["w","to roast","asar al horno","I roasted a chicken with potatoes.","Asé un pollo con patatas.","to cook in an oven",5],
+["w","to fry","freír","Fry the eggs in a little oil.","Fríe los huevos con un poco de aceite.","to cook in hot oil",3],
+["w","to boil","hervir","Boil the pasta for ten minutes.","Hierve la pasta diez minutos.","to heat a liquid until it bubbles",3],
+["w","to season","sazonar","Season the meat with salt and pepper.","Sazona la carne con sal y pimienta.","to add salt and spices",6],
+["w","to peel","pelar","Peel the potatoes first.","Pela primero las patatas.","to remove the skin",3],
+["w","to slice","cortar en rodajas","Slice the bread thinly.","Corta el pan en rebanadas finas.","to cut into thin pieces",4],
+["w","to whisk","batir","Whisk the eggs with sugar.","Bate los huevos con azúcar.","to mix quickly with a tool",7],
+["w","flour","harina","You need two cups of flour.","Necesitas dos tazas de harina.","powder used to make bread",3],
+["w","yeast","levadura","Add the yeast to warm water.","Añade la levadura al agua tibia.","an ingredient that makes bread rise",7],
+["w","garlic","ajo","Add two cloves of garlic.","Añade dos dientes de ajo.","a strong-smelling vegetable used in cooking",2],
+["w","crunchy","crujiente","I love crunchy fried chicken.","Me encanta el pollo frito crujiente.","hard and noisy when you bite it",5],
+["w","ripe","maduro","These peaches are perfectly ripe.","Estos melocotones están en su punto.","ready to eat (fruit)",5],
+["w","stale","duro, pasado (pan)","The bread is stale.","El pan está duro.","no longer fresh",6],
+["w","delivery","reparto a domicilio","Delivery takes about thirty minutes.","El reparto tarda unos treinta minutos.","bringing goods to your home",4],
+["w","grocery store","tienda de comestibles","I stopped at the grocery store on the way home.","Paré en la tienda de comestibles de camino a casa.","a shop that sells food",3],
+["w","checkout","caja","There was a long queue at the checkout.","Había una cola larga en la caja.","where you pay in a shop",4],
+["w","shopping list","lista de la compra","I forgot the shopping list at home.","Me dejé la lista de la compra en casa.","a list of things to buy",3],
+["w","expiry date","fecha de caducidad","Check the expiry date on the milk.","Mira la fecha de caducidad de la leche.","the date after which food is unsafe",6],
+["w","organic","ecológico","I only buy organic vegetables.","Solo compro verduras ecológicas.","grown without chemicals",6],
+["w","brunch","brunch","We had brunch on Sunday.","Hicimos un brunch el domingo.","a meal between breakfast and lunch",4],
+["w","cheers","¡salud!","Cheers! Here's to a great year.","¡Salud! Por un gran año.","said before drinking together",2]
+]);

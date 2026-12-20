@@ -1,0 +1,25 @@
+import { mk } from './mk';
+export const IDIOMS3 = mk('general', [
+["i","so far so good","hasta ahora todo bien","How's the new job? So far so good.","¿Qué tal el nuevo trabajo? Hasta ahora bien.","until now everything is fine",3],
+["i","better late than never","más vale tarde que nunca","You came late, but better late than never.","Llegaste tarde, pero más vale tarde que nunca.","it's good to do something even if late",4],
+["i","keep in touch","mantener el contacto","Let's keep in touch.","Mantengamos el contacto.","to stay in contact",3],
+["i","on the other hand","por otro lado","On the other hand, it's cheaper.","Por otro lado, es más barato.","used to give a contrasting point",4],
+["i","by the way","por cierto","By the way, did you call her?","Por cierto, ¿la llamaste?","used to add a new topic",2],
+["i","long story short","resumiendo","Long story short, we missed the flight.","Resumiendo, perdimos el vuelo.","to summarise",5],
+["i","be my guest","adelante, como quieras","Can I use your phone? Be my guest.","¿Puedo usar tu teléfono? Adelante.","you are welcome to do it",5],
+["i","take it easy","tomárselo con calma","Take it easy, there's no rush.","Tómatelo con calma, no hay prisa.","to relax",3],
+["i","rain or shine","llueva o truene","We'll go hiking, rain or shine.","Iremos de excursión, llueva o truene.","whatever the weather",6],
+["i","on the go","ocupado, sobre la marcha","I'm always on the go.","Siempre estoy de aquí para allá.","very busy and moving",5],
+["i","a bit of a blur","algo borroso","The whole day is a bit of a blur.","Todo el día es algo borroso.","hard to remember",6],
+["i","word of mouth","boca a boca","We grew mostly by word of mouth.","Crecimos sobre todo de boca en boca.","spreading by people talking",5],
+["i","as cool as a cucumber","tranquilo como si nada","She stayed as cool as a cucumber.","Se mantuvo tranquila como si nada.","very calm",8],
+["i","as easy as pie","facilísimo","Setting it up was as easy as pie.","Configurarlo fue facilísimo.","very easy",5],
+["i","fed up","harto","I'm fed up with this weather.","Estoy harto de este tiempo.","annoyed and tired of something",4],
+["i","on top of things","tener todo controlado","Are you on top of things?","¿Lo tienes todo controlado?","in control of a situation",6],
+["i","it's up to you","depende de ti","Where we eat? It's up to you.","¿Dónde comemos? Depende de ti.","you decide",3],
+["i","no big deal","no pasa nada","Forget it, it's no big deal.","Olvídalo, no pasa nada.","not important",3],
+["i","you name it","lo que sea","Pizza, pasta, you name it.","Pizza, pasta, lo que quieras.","anything you can think of",5],
+["i","all of a sudden","de repente","All of a sudden, the lights went out.","De repente, se apagaron las luces.","suddenly",4],
+["i","here and there","aquí y allá","There were pictures here and there.","Había cuadros por aquí y por allá.","in various places",3],
+["i","sooner or later","tarde o temprano","Sooner or later you'll have to decide.","Tarde o temprano tendrás que decidir.","at some time in the future",4]
+]);
