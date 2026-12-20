@@ -44,35 +44,44 @@ function shuffle<T>(a: T[]): T[] {
   return r;
 }
 
-function distractor(item: Item): Item {
-  const ok = (i: Item) => i.id !== item.id && i.en !== item.en && i.es !== item.es;
+/** Elige n distractores distintos de la misma clase; si se pide, solo palabras con ese dato */
+function distractors(item: Item, n: number, need?: (i: Item) => boolean): Item[] {
+  const ok = (i: Item) => i.id !== item.id && i.en !== item.en && i.es !== item.es && (!need || need(i));
   const same = ITEMS.filter((i) => i.kind === item.kind && ok(i));
-  const pool = same.length ? same : ITEMS.filter(ok);
-  return pool[Math.floor(Math.random() * pool.length)] ?? item;
+  const pool = shuffle(same.length >= n ? same : ITEMS.filter(ok));
+  return pool.slice(0, n);
 }
 
+const choiceOf = (id: string, item: Item, dir: Direction): Exercise => {
+  const need = dir === 'cloze' ? (i: Item) => !!i.cloze : dir === 'def-en' ? (i: Item) => !!i.defEn : undefined;
+  const options = shuffle<Option>([
+    { text: answerOf(item, dir), itemId: item.id },
+    ...distractors(item, 2, need).map((d) => ({ text: answerOf(d, dir), itemId: d.id })),
+  ]);
+  return { id, dir, format: 'choice', options };
+};
+
 /**
- * Crea los ejercicios de la sesión.
- * - Palabra nueva o fallada la última vez (caja 0) -> 2 opciones.
- * - Palabra ya acertada antes -> texto libre, rotando entre: traducir en ambas direcciones,
- *   adivinar por la definición y completar la frase (si la palabra los tiene).
+ * Crea los ejercicios de la sesión, subiendo la dificultad poco a poco según la caja (0-4):
+ * - Caja 0 (nueva o fallada): elegir entre 3 opciones, traducción en ambos sentidos.
+ * - Caja 1: elegir entre 3 opciones, añadiendo la definición en inglés.
+ * - Caja 2: completar la frase eligiendo entre 3 opciones (si la palabra tiene frase).
+ * - Caja 3 en adelante: escribir la respuesta (traducir, definición o frase).
  */
 export function buildExercises(ids: string[], state: AppState): Exercise[] {
   const flip = Math.random() < 0.5;
   const offset = Math.floor(Math.random() * 4);
   return ids.map((id, i) => {
     const item = ITEMS_BY_ID[id];
-    const p = state.progress[id];
-    const easy = !p || p.box === 0;
-    if (easy) {
-      const dir: Direction = (i % 2 === 0) !== flip ? 'es-en' : 'en-es';
-      const d = distractor(item);
-      const options = shuffle<Option>([
-        { text: answerOf(item, dir), itemId: item.id },
-        { text: answerOf(d, dir), itemId: d.id },
-      ]);
-      return { id, dir, format: 'choice' as const, options };
+    const box = state.progress[id]?.box ?? 0;
+    const trans: Direction = (i % 2 === 0) !== flip ? 'es-en' : 'en-es';
+    if (box === 0) return choiceOf(id, item, trans);
+    if (box === 1) {
+      const c: Direction[] = [trans, trans === 'es-en' ? 'en-es' : 'es-en'];
+      if (item.defEn) c.push('def-en');
+      return choiceOf(id, item, c[(i + offset) % c.length]);
     }
+    if (box === 2) return choiceOf(id, item, item.cloze ? 'cloze' : item.defEn ? 'def-en' : trans);
     const cands: Direction[] = ['es-en', 'en-es'];
     if (item.defEn) cands.push('def-en');
     if (item.cloze) cands.push('cloze');
